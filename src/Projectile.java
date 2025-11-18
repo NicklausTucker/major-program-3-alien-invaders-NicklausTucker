@@ -1,0 +1,45 @@
+import javafx.scene.image.Image;
+import javafx.scene.shape.Rectangle;
+
+public class Projectile extends GameObject {
+    private boolean active = true;
+    private double speed = 8;
+    private double direction = 270;
+
+    public Projectile(double startX, double startY) {
+        this.setX(startX);
+        this.setY(startY);
+    }
+
+    public void move() {
+        double newX = this.getX() + getSpeed() * Math.cos(Math.toRadians(this.getDirection()));
+        double newY = this.getY() + getSpeed() * Math.sin(Math.toRadians(this.getDirection()));
+
+        this.setX(newX);
+        this.setY(newY);
+
+        if (getY() < -20) {
+            active = false;
+        }
+    }
+
+    public double getSpeed() {
+        return speed;
+    }
+
+    public void setSpeed(double speed) {
+        this.speed = speed;
+    }
+
+    public double getDirection() {
+        return direction;
+    }
+
+    public void setDirection(double direction) {
+        this.direction = direction;
+    }
+
+    public boolean isActive() {
+        return active;
+    }
+}
