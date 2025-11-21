@@ -1,12 +1,15 @@
+import javafx.geometry.Rectangle2D;
 import javafx.scene.image.Image;
+import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 
-public class Projectile extends GameObject {
+public class Projectile extends Rectangle {
     private boolean active = true;
     private double speed = 8;
     private double direction = 270;
 
     public Projectile(double startX, double startY) {
+        super(3, 10, Color.YELLOW);
         this.setX(startX);
         this.setY(startY);
     }
@@ -41,5 +44,9 @@ public class Projectile extends GameObject {
 
     public boolean isActive() {
         return active;
+    }
+
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }

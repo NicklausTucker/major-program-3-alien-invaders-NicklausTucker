@@ -49,9 +49,4 @@ public abstract class GameObject extends ImageView implements Movable{
         this.parentHeight = parentHeight;
     }
     //Getter and setter methods stop.
-
-    public void move(){
-
-    }
-
 }

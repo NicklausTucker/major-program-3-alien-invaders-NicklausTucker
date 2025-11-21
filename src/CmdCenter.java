@@ -1,7 +1,6 @@
 import javafx.geometry.Rectangle2D;
 import javafx.scene.image.Image;
 
-import java.awt.*;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 
@@ -10,7 +9,7 @@ public class CmdCenter extends GameObject {
 
     public CmdCenter(ActionPane actionPane) {
         try {
-            Image image = new Image(new FileInputStream("images\\alienspritesheet.png"));
+            Image image = new Image(new FileInputStream("images/alienspritesheet.png"));
             this.setImage(image);
         } catch (java.io.FileNotFoundException ex) {
             System.err.println(ex.getMessage());
@@ -43,5 +42,9 @@ public class CmdCenter extends GameObject {
 
     public Projectile getProjectile() {
         return projectile;
+    }
+
+    public void move(){
+
     }
 }
