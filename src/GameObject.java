@@ -1,6 +1,7 @@
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 
+//Class for GameObject containing objects for the direction, speed, parent width, and parent height, which are all used in several ways in other classes.
 public abstract class GameObject extends ImageView implements Movable{
     private double direction;
     private double speed;

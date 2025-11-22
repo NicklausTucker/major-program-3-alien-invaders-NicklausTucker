@@ -1,10 +1,11 @@
+//Class for Invader which extends the game object and creates the point value object
 public abstract class Invader extends GameObject{
     private int pointValue;
 
     public Invader(){
-        super();
     }
 
+    //Getter and setter
     public int getPointValue() {
         return pointValue;
     }
@@ -12,7 +13,4 @@ public abstract class Invader extends GameObject{
     public void setPointValue(int pointValue) {
         this.pointValue = pointValue;
     }
-
-    @Override
-    public abstract void move();
 }

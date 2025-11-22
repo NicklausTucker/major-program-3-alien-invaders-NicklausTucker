@@ -2,12 +2,14 @@ import javafx.geometry.Rectangle2D;
 import javafx.scene.image.Image;
 
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
 
 public class CmdCenter extends GameObject {
     private Projectile projectile;
 
+
     public CmdCenter(ActionPane actionPane) {
+
+        //Crops out a specific image area from the png and sets it as the player object.
         try {
             Image image = new Image(new FileInputStream("images/alienspritesheet.png"));
             this.setImage(image);
@@ -30,6 +32,7 @@ public class CmdCenter extends GameObject {
         this.setY(getParentHeight() - 30);
     }
 
+    //The method used to fire the projectile from the CmdCenter
     public void fireProjectile(ActionPane actionPane) {
         if (projectile == null || !projectile.isActive()) {
             double startX = this.getX() + this.getBoundsInParent().getWidth() / 2;

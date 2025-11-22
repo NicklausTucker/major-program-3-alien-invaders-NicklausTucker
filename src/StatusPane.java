@@ -19,5 +19,4 @@ public class StatusPane extends HBox {
         score = 0;
         scoreLabel.setText("Score: " + score);
     }
-
 }

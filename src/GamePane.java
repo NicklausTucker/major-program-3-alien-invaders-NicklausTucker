@@ -1,5 +1,4 @@
 import javafx.animation.AnimationTimer;
-import javafx.event.ActionEvent;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.BorderPane;
@@ -9,6 +8,7 @@ import java.util.HashSet;
 import java.util.Random;
 import java.util.Set;
 
+//Class for GamePane that contains the most amount of code for the project and has the most important updates.
 public class GamePane extends BorderPane {
     private Spaceship spaceShip;
     private ActionPane actionPane;
@@ -17,10 +17,12 @@ public class GamePane extends BorderPane {
     private TheHord theHord;
     private StatusPane statusPane;
     private ControlPane controlPane;
+    private Projectile projectile;
 
     private final Set<KeyCode> activeKeys = new HashSet<>();
 
     private int shipSpawnCounter = 0;
+    private Alien[][] aliens;
 
     public GamePane() {
 
@@ -40,8 +42,19 @@ public class GamePane extends BorderPane {
         spaceShip.setActive(true);
         actionPane.getChildren().addAll(spaceShip);
 
+        //Crops out image of the alien Sprite from the sprite sheet.
+        Image alienSprites = null;
+        try {
+            alienSprites = new Image(new FileInputStream("images/alienspritesheet.png"));
+        } catch (Exception ex) {
+            System.err.println("Alien sprites not found!");
+        }
+
+        theHord = new TheHord(actionPane, alienSprites);
+
         controlButtonHandler();
 
+        //Has the code for the key inputs, allowing the player to control the player spaceship object.
         this.setOnKeyPressed(e -> {
             double x = cmdCenter.getX();
             double speed = 10;
@@ -62,6 +75,7 @@ public class GamePane extends BorderPane {
         });
         this.setOnKeyReleased(event -> activeKeys.remove(event.getCode()));
 
+        //Animation Timer that contains the method names for methods that are constantly changing every frame.
         AnimationTimer timer = new AnimationTimer() {
             @Override
             public void handle(long now) {
@@ -73,6 +87,7 @@ public class GamePane extends BorderPane {
         timer.start();
     }
 
+    //Code for the ControlPane that explains what happens when a button is pressed.
     private void controlButtonHandler(){
         controlPane.getStartButton().setOnAction(e -> {
             if (gameTimer == null){
@@ -114,7 +129,8 @@ public class GamePane extends BorderPane {
         });
     }
 
-    private void collisionProjectileWithSpaceShip() {
+    //A method that has the projectile disappear when it hits the spaceship.
+    public void collisionProjectileWithSpaceShip() {
         Projectile projectile = cmdCenter.getProjectile();
 
         if (projectile != null && spaceShip.isActive() && projectile.isActive()){
@@ -132,7 +148,8 @@ public class GamePane extends BorderPane {
         }
     }
 
-    private void updateSpaceship() {
+    //Updates the spaceship every frame.
+    public void updateSpaceship() {
         if (spaceShip.isActive()) {
             spaceShip.move();
         }
@@ -149,7 +166,8 @@ public class GamePane extends BorderPane {
     }
 
 
-    private void updateProjectile() {
+    //Updates the projectile every frame.
+    public void updateProjectile() {
         Projectile p = cmdCenter.getProjectile();
         if (p != null && p.isActive()) {
             p.move();
@@ -157,6 +175,36 @@ public class GamePane extends BorderPane {
         else if (p != null && !p.isActive()) {
             actionPane.getChildren().remove(p);
         }
+
+        if (p == null || !p.isActive()) {
+            return;
+        }
+
+        for (int row = 0; row < 5; row++) {
+            for (int col = 0; col < 11; col++) {
+                Alien alien = theHord.getAlien(row, col);
+
+                if (alien != null && alien.isAlive()){
+                    if (alien.getBoundsInParent().intersects(p.getBoundsInParent())) {
+
+                        p.setActive(false);
+                        actionPane.getChildren().remove(p);
+
+                        alien.destroy();
+
+                        statusPane.addScore(alien.getPointValue());
+
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    //Updates the Hord methods from the Hord class.
+    public void updateHord() {
+        theHord.update();
+        theHord.animation();
     }
 
     public void requestFocusForGame(){

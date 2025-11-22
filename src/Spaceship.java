@@ -3,51 +3,60 @@ import javafx.scene.image.Image;
 import java.io.FileInputStream;
 import java.util.Random;
 
-public class Spaceship extends Invader {
+//Class for the spaceship and it's speed and movement
+public class Spaceship extends Invader implements Movable {
 
     private boolean active = false;
-    private int pointValue;
-
     private ActionPane actionPane;
 
     private int east = 0;
     private int west = 180;
-    private int north = 270;
-    private int south = 90;
 
-    public Spaceship(ActionPane actionPane){
+    public Spaceship(ActionPane actionPane) {
         this.actionPane = actionPane;
-        setParentHeight(actionPane.getPrefHeight());
-        setParentWidth(actionPane.getPrefWidth());
+        loadImage();
+        setInitialPosition();
+        setSpeed(3);
+    }
 
+    //sets up the initial position when the game starts
+    public void setInitialPosition() {
+        setX(actionPane.getPrefWidth());
+        setY(20);
+        setDirection(west);
+    }
+
+    //Code for the spaceship when it respawns
+    public void respawn(){
+        Random rand = new Random();
+        int side = rand.nextInt(4);
+
+        if (side == 0){
+            setX(actionPane.getPrefWidth());
+            setDirection(west);
+        }
+        else{
+            setX(0);
+            setDirection(east);
+        }
+
+        setY(20);
+        setActive(true);
+    }
+
+    //Code that loads up the image of the Spaceship, taking a portion from the sprite sheet.
+    private void loadImage(){
         try{
-            Image image = new Image (new FileInputStream("images/alienspritesheet.png"));
-            this.setImage(image);
+            Image sprites = new Image (new FileInputStream("images/alienspritesheet.png"));
+            this.setImage(sprites);
+
+            this.setViewport(new Rectangle2D(171, 13, 31, 15));
+            this.setScaleX(1.5);
+            this.setScaleY(1.5);
         }
         catch (java.io.FileNotFoundException ex){
-            System.err.println(ex.getMessage());
-            System.exit(-1);
+            System.out.println("No spaceship!");
         }
-
-        Rectangle2D viewportRect = new Rectangle2D(438, 16, 38, 49 );
-
-        this.setScaleX(1.5);
-        this.setScaleY(1.5);
-        this.setViewport(viewportRect);
-
-        setParentWidth(actionPane.getPrefWidth());
-        setParentHeight(actionPane.getPrefHeight());
-
-        this.setSpeed(3);
-        this.setVisible(true);
-    }
-
-    public boolean isActive() {
-        return active;
-    }
-
-    public int getPointValue(){
-        return pointValue;
     }
 
     public void setActive(boolean active){
@@ -55,52 +64,30 @@ public class Spaceship extends Invader {
         this.setVisible(active);
     }
 
+    public boolean isActive() {
+        return active;
+    }
+
+    //Random point value when it gets killed.
     public void setRandomPointValue(){
-        Random randomValue = new Random();
-        int[] values = {100, 200, 300};
-        pointValue = values[randomValue.nextInt(values.length)];
+        int[] vals = {100, 200, 300};
+        setPointValue(vals[new Random().nextInt(vals.length)]);
 
-        double shipWidth = this.getBoundsInParent().getWidth() * 1.5;
-
-        boolean goRight = randomValue.nextBoolean();
-
-        if (goRight){
-            setDirection(0);
-            this.setX(0);
-        }
-        else{
-            setDirection(180);
-            this.setX(getParentWidth());
-        }
-
-        this.setY(50);
     }
 
+    //Sets the movement of the object which goes back-and-fourth on top of screen.
     public void move(){
-        double newX = getX() + getSpeed() + Math.cos(Math.toRadians(getDirection()));
-        this.setX(newX);
+        if (!active) return;
+        double x = getSpeed() * Math.cos(Math.toRadians(getDirection()));
+        setX(getX() + x);
 
-        double width = this.getBoundsInParent().getWidth();
-
-        if (getDirection() == east && newX > getParentWidth()) {
-            this.setActive(false);
-        }
-        else if (getDirection() == west && newX < -width) {
-            this.setActive(false);
+        if (getX() < -50 || getX() > actionPane.getPrefWidth() + 50) {
+            active = false;
         }
     }
 
+    //Checks for collision when it hits the projectile, causing both to disappear.
     public boolean collisionCheck(Projectile projectile) {
-        if (!this.active) {
-            return this.getBoundsInParent().intersects(this.getBoundsInParent());
-        }
-        return false;
-    }
-
-    public void respawn(){
-        this.setActive(true);
-        this.setDirection(0);
-        this.setX(-50);
-        this.setY(50);
+        return this.getBoundsInParent().intersects(projectile.getBoundsInParent());
     }
 }
